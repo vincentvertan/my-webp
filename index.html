@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Info Library</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      width: 90%;
+      max-width: 1200px;
+    }
+
+    .card {
+      background: #222;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s;
+      cursor: pointer;
+      opacity: 0;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .card img {
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #333;
+      padding: 30px;
+      border-radius: 20px;
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+      color: #fff;
+      position: relative;
+    }
+
+    .close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 30px;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #ff4757;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .nav-btn:hover {
+      background: #ff6b81;
+    }
+
+    .prev {
+      left: -70px;
+    }
+
+    .next {
+      right: -70px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #ff4757;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ff6b81;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container" id="game-container"></div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <button class="nav-btn prev" onclick="prevGame()">&#9664;</button>
+    <div class="modal-content" id="modal-content"></div>
+    <button class="nav-btn next" onclick="nextGame()">&#9654;</button>
+  </div>
+
+  <!-- Audio Player -->
+  <audio id="voice-player"></audio>
+
+  <!-- Anime.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+  <script>
+    const games = [
+      { title: "Honkai Star Rail", desc: "Honkai Star Rail adalah RPG turn-based dari HoYoverse.", img: "hsr.png", voice: "hsr.mp3" },
+      { title: "Blood Strike", desc: "Blood Strike adalah game FPS battle royale dengan gaya cepat.", img: "blood.png", voice: "blood.mp3" },
+      { title: "Wuthering Waves", desc: "Wuthering Waves adalah ARPG open-world dengan combat action.", img: "wuwa.png", voice: "wuwa.mp3" },
+      { title: "Genshin Impact", desc: "Genshin Impact adalah ARPG open-world dengan elemen gacha.", img: "genshin.png", voice: "genshin.mp3" },
+      { title: "Zenless Zone Zero", desc: "Zenless Zone Zero adalah ARPG urban fantasy dari HoYoverse.", img: "zzz.png", voice: "zzz.mp3" }
+    ];
+
+    const container = document.getElementById("game-container");
+    const modal = document.getElementById("modal");
+    const modalContent = document.getElementById("modal-content");
+    const audioPlayer = document.getElementById("voice-player");
+    let currentIndex = 0;
+
+    // Generate cards otomatis
+    games.forEach((g, i) => {
+      const card = document.createElement("div");
+      card.classList.add("card");
+      card.innerHTML = `
+        <img src="${g.img}" alt="${g.title}">
+        <h3>${g.title}</h3>
+        <button>Info</button>
+      `;
+      card.onclick = () => showInfo(i);
+      container.appendChild(card);
+    });
+
+    function showInfo(index) {
+      currentIndex = index;
+      const game = games[index];
+      modalContent.innerHTML = `
+        <h2>${game.title}</h2>
+        <img src="${game.img}" style="max-width:100%; border-radius:10px; margin:15px 0;">
+        <p>${game.desc}</p>
+      `;
+      modal.style.display = "flex";
+
+      anime({
+        targets: '.modal-content',
+        scale: [0, 1],
+        opacity: [0, 1],
+        easing: 'easeOutElastic(1, .8)',
+        duration: 800
+      });
+
+      audioPlayer.src = game.voice;
+      audioPlayer.play();
+    }
+
+    function closeModal() {
+      modal.style.display = "none";
+      audioPlayer.pause();
+      audioPlayer.currentTime = 0;
+    }
+
+    function nextGame() {
+      currentIndex = (currentIndex + 1) % games.length;
+      showInfo(currentIndex);
+    }
+
+    function prevGame() {
+      currentIndex = (currentIndex - 1 + games.length) % games.length;
+      showInfo(currentIndex);
+    }
+
+    window.onclick = function (event) {
+      if (event.target == modal) {
+        closeModal();
+      }
+    }
+
+    // 🔹 Keyboard Control
+    window.addEventListener("keydown", function (event) {
+      if (modal.style.display === "flex") {
+        if (event.key === "ArrowRight") {
+          nextGame();
+        } else if (event.key === "ArrowLeft") {
+          prevGame();
+        } else if (event.key === "Escape") {
+          closeModal();
+        }
+      }
+    });
+
+    // Animasi card saat halaman pertama dibuka
+    anime({
+      targets: '.card',
+      opacity: [0, 1],
+      translateY: [50, 0],
+      delay: anime.stagger(200),
+      duration: 1000,
+      easing: 'easeOutExpo'
+    });
+  </script>
+</body>
+
+</html>
